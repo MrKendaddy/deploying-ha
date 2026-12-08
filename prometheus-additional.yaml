@@ -1,0 +1,26 @@
+- job_name: "ec2"
+  metrics_path: /metrics
+  static_configs:
+    - targets:
+        - "77.114.31.215:9100"
+        - "77.114.31.215:80"
+        - "3.133.108.167:9100"
+        - "3.133.108.167:80"
+        - "3.142.77.140:9100"
+        - "3.142.77.140:80"
+- job_name: blackbox
+  metrics_path: /probe
+  params:
+    module: [http_2xx]
+  static_configs:
+    - targets:
+        - http://3.133.108.167
+        - http://3.142.77.140
+        - http://77.114.31.215
+  relabel_configs:
+    - source_labels: [__address__]
+      target_label: __param_target
+    - source_labels: [__param_target]
+      target_label: instance
+    - target_label: __address__
+      replacement: blackbox-exporter-prometheus-blackbox-exporter.monitoring.svc:9115
